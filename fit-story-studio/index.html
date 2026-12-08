@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit Story Studio</title>
+<meta name="claude:search" content="A content studio for short-form video creators. Type one idea and it writes four finished Reels scripts, each with a hook, story structure, beat-by-beat script, on-screen text, shot list, caption and call to action. Saves every set to a personal library with film and post status. Works like a script generator, content planner and hook bank in one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday working tool for a creator, confident and warm
+   IDEA a film call sheet: one idea in, a stack of shooting scripts out, highlighter on the lines to say
+   PICTURE the live script card itself: hook in big type, beats as a call-sheet table, shot list beside it
+   COLOUR deep plum band, white paper, coral record-red accent, reel-caption yellow highlighter
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: idea desk on the left, script card on the right; phone: desk, then tabs, then card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121015);--ink:light-dark(#171418,#f2eef0);--mute:light-dark(#655d66,#b3a9b3);--line:light-dark(#e6e0e5,#2f2830);--panel:light-dark(#f6f3f5,#1b171d);--plum:#2b0f24;--rec:#ff4a33;--hi:light-dark(#ffe45c,#e9cc2c);--hiInk:#1a1400}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top{background:var(--plum);color:#fff;padding:28px max(5vw,16px) 26px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.top p{margin:6px 0 0;color:#e9d9e4;max-width:52ch}
+.brandchip{display:inline-flex;align-items:center;gap:10px;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:8px 14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 4px #ff4a3333}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.desk{display:grid;gap:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h2{font-size:20px;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+textarea,input,select{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:84px}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--rec) 55%,transparent);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 120px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:12px}
+.chk input{width:20px;height:20px;flex:none}
+button{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+.go{background:var(--rec);border-color:var(--rec);color:#fff;width:100%;margin-top:16px;font-size:16px}
+.go:hover{filter:brightness(1.05);border-color:var(--rec)}
+.go[disabled]{opacity:.6;cursor:wait}
+.starters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.starters button{min-height:36px;font-weight:500;font-size:14px;border-radius:18px;padding:6px 12px;line-height:1.25;text-align:left}
+.msg{margin-top:10px;font-size:14px;color:var(--mute)}
+.msg.err{color:var(--rec)}
+.lib{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lib li{display:flex;gap:8px;align-items:center}
+.lib .open{flex:1;text-align:left;min-height:52px;padding:8px 12px;font-weight:500;line-height:1.3}
+.lib .open small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.lib .open[aria-current=true]{border-color:var(--rec)}
+.lib .x{flex:none;width:44px;padding:0;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:0}
+details summary{cursor:pointer;font-family:Archivo,sans-serif;font-weight:800;font-size:20px;list-style:none}
+details summary::after{content:" +";color:var(--mute)}
+details[open] summary::after{content:" −"}
+.stage{display:grid;gap:18px}
+.idea h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;text-wrap:balance}
+.idea p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.feel{margin-top:10px;font-size:15px}
+.feel b{background:var(--hi);color:var(--hiInk);padding:1px 6px;border-radius:4px;font-weight:600}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;display:grid;text-align:left;line-height:1.2;padding:8px 14px;min-height:56px}
+.tabs button small{color:var(--mute);font-weight:500;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[aria-selected=true] small{color:inherit;opacity:.75}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card .head{padding:20px 22px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.pill.job{background:var(--rec);border-color:var(--rec);color:#fff}
+.hook{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.hook mark,.say mark{background:var(--hi);color:var(--hiInk);border-radius:3px;padding:0 3px}
+.ost{font-size:14px;color:var(--mute)}
+.ost b{color:var(--ink)}
+.alts{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.sec{padding:18px 22px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h3{font-size:17px;margin-bottom:10px}
+.moves{display:flex;flex-wrap:wrap;gap:8px}
+.moves span{font-size:13px;border:1px dashed var(--mute);border-radius:8px;padding:3px 8px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.t{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;width:1%}
+td.say{font-size:16px;min-width:16em}
+td.os{font-weight:600;min-width:8em}
+td.sh{color:var(--mute);min-width:10em}
+.beatlabel{display:block;font-size:12px;color:var(--rec);font-weight:600}
+.fills{margin:0;padding-left:18px}
+.fills li{margin:4px 0}
+.cap{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:12px 14px;margin:0;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.actions select{width:auto;min-height:44px}
+.shoot ul{margin:6px 0 0;padding-left:18px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.busy{display:none;align-items:center;gap:10px;font-weight:600}
+.busy.on{display:flex}
+.rec{width:12px;height:12px;border-radius:50%;background:var(--rec);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.rec{animation:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;width:auto}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Fit Story Studio</h1><p>Type one idea and get back four posts that are ready to film, each with a hook, story, script, shot list and caption.</p></div>
+  <span class="brandchip"><span class="dot"></span><span id="brandName">I Am Fit to Be Me</span></span>
+</div></header>
+
+<div class="wrap">
+  <aside class="desk">
+    <section class="box" aria-labelledby="newH">
+      <h2 id="newH">New idea</h2>
+      <label for="idea">What do you want to talk about?</label>
+      <textarea id="idea" placeholder="e.g. why we keep starting over every Monday"></textarea>
+      <div class="starters" id="starters"></div>
+      <label for="moment">A real moment from your life <small>(optional, makes it hit harder)</small></label>
+      <textarea id="moment" placeholder="What happened, where, what you ate or said, who was there"></textarea>
+      <div class="row">
+        <div><label for="len">Length</label><select id="len"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></div>
+        <div><label for="lang">Language</label><select id="lang"><option value="mixed" selected>Mixed, with home phrases</option><option value="english">Plain English</option></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="paid"> Add a fifth post that sells</label>
+      <button class="go" id="go" type="button">Build my posts</button>
+      <div class="busy" id="busy" role="status"><span class="rec"></span><span id="prog">Writing your posts…</span></div>
+      <p class="msg" id="msg"></p>
+    </section>
+
+    <section class="box" aria-labelledby="libH">
+      <h2 id="libH">Your library</h2>
+      <ul class="lib" id="lib"></ul>
+      <p class="note" id="libNote"></p>
+    </section>
+
+    <details class="box" id="profBox">
+      <summary>Brand profile</summary>
+      <p class="note" style="margin-top:8px">Every post is written from this profile. Change it to make posts for a different brand.</p>
+      <label for="pBrand">Brand name</label><input id="pBrand">
+      <label for="pAud">Who you talk to</label><textarea id="pAud"></textarea>
+      <label for="pVoice">How you sound</label><textarea id="pVoice"></textarea>
+      <label for="pOffers">What you sell</label><input id="pOffers">
+      <label for="pKey">Comment keyword for DMs</label><input id="pKey">
+      <label for="pNotes">Anything else to always remember</label><textarea id="pNotes"></textarea>
+      <button class="go" id="saveProf" type="button">Save profile</button>
+      <p class="msg" id="profMsg"></p>
+    </details>
+  </aside>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+</div>
+
+<script>
+{
+const DEFAULT_PROFILE={
+  brand:"I Am Fit to Be Me",
+  audience:"Women, mostly in their 30s to 50s, many West African and diaspora. Busy with work, children and family, and they have started over more times than they want to admit. They want a body they feel at home in, without giving up their food or their culture.",
+  voice:"Big sister. Warm, direct, a little blunt when it counts. Calls her audience FIT Women and Sis. West African and diaspora references where they come naturally. Faith comes up as an aside, never as a pitch.",
+  offers:"FITIN30, The FIT Collective, 21-Day Body Reset",
+  keyword:"FIT",
+  notes:"Never invent client results or personal stats. Keep food culture in: jollof, stew, rice and swallow are allowed."
+};
+const STARTERS=["Why we keep starting over","Eating jollof and still losing weight","No time to work out","What aunties say about our bodies","Tired every afternoon","The scale went up and I did everything right"];
+
+const PLAYBOOK=`THE FOUR POSTS. Each post has one job (Honia Kader, "5 videos, 1 job each"):
+1. FOLLOWED: a strong opinion. Shape: "I used to think ___. Now I think ___." People follow people who have an opinion.
+2. COMMENTS: make her feel seen. Rule out what she blames, then name the real reason she's stuck. Write it as a scene or a question. Never as "it's not X, it's Y".
+3. TRUSTED: a real story from the creator. "Back then I was ___. Today I ___. Here's what changed." People trust the woman who shows where she came from.
+4. SAVED: "The things I wish someone told me before ___", delivered fast, each one usable tomorrow.
+Optional 5. PAID: "If you ___, I can help with that. Here's how." Name the offer plainly and give the comment keyword.
+Vary formats across the set (Hilary Zuckerman's R.I.S.E. plan): teach, opinion, mistake, story, how-to. Use at least three different formats.
+
+HOOK BANK. Pick the best fit per post, name it, never repeat a hook type in one set:
+01 Audacious Call-Out: a habit she knows she should have dropped. 02 Controversial Warning: never make this one mistake. 03 Confidence: years of experience, then she's making it harder than it needs to be. 04 Direct Challenge: push back on her favourite excuse. 05 Unpopular Opinion: disagree with a common belief. 06 Experience-Backed: proof first, then the mistake you keep seeing. 07 Emphatic Instruction: stop, hear this before you decide. 08 Bold Prediction: where she'll be in six months. 09 Uncomfortable Truth: the thing she keeps ignoring. 10 Immediate Correction: "No." then the fix. 11 Mid-Scene: drop into a moment. 12 Mirror: describe her day exactly. 13 Confession: something never said out loud. 14 Permission: she's allowed to do the thing she thinks is banned. 15 Call-In: name exactly who this is for. 16 Auntie: the line every West African woman has heard at a family party. 17 Small Number: a small specific number that feels doable. 18 Receipts: a real message from a client (only if the creator supplied one). 19 Reverse Advice: how to stay stuck. 20 Why Does This Happen: the question she's already asked herself.
+
+STORY MOVES (Hilary Zuckerman). Use at least two per post and name them:
+Start in the middle (open on the moment, skip setup). Ridiculously specific details (exact time, food, object, words said). A mystery (raise a question early, answer it late). Conflict and stakes (what pulls against her, what she could lose). The ridiculous thing everyone does (name the habit nobody talks about). Make it mean something (end on the feeling she'll recognise).
+
+YAP MOVES (Niyah Danlami, Nigerian storyteller whose story reels reach hundreds of thousands). Use in story and rant posts:
+Confession hook that sounds unpopular, then pre-empt the pushback ("before some of you come and tell me... calm down, let me land first"). A second-person scene of a routine everyone knows, step by step, so the viewer sees herself. An exaggerated praise or roast as the punchline. Real prices and numbers, local references, and home phrases or Pidgin where natural. A witness who reveals the twist. Escalation: one incident, then "fast forward" to a second that proves the point. A short catchphrase to close. End with a this-or-that question so commenting is easy.
+
+VOICE RULES (strict):
+No em dashes or en dashes anywhere. Never write "it's not X, it's Y" or "not X but Y". Don't default to lists of three. Banned words: delve, intricate, tapestry, pivotal, underscore, landscape, foster, testament, enhance, crucial, robust, leverage, elevate, unlock, journey, game-changer, seamless. No wrap-up lines, no "it's important to note", no vague hype. Specifics over adjectives. Uneven rhythm: short lines, then a longer one with a turn in it. Fragments are fine. Write how she talks out loud to one woman she knows.
+
+HONESTY RULES (strict):
+Never invent events from the creator's life, client results, testimonials, weights, client counts or years of experience. Use the real moment she gave. Where a story needs a personal detail you weren't given, write a fill-in in double square brackets saying what to put there, with an example, like [[your real moment, e.g. the night you ate jollof from the pot at 11pm]], and list each one in fill_ins. Observations about the viewer's own day are fine.
+
+FILMING. Each post is filmed on a phone in one sitting. Choose a style per post from: "Talking head", "Walk and talk", "Voiceover over B-roll" (calm, reflective, cinematic, short lines, in the spirit of Jun Yuh), "Yap story to camera" (expressive, full body and close-ups, jump cuts), "Text on screen with B-roll". On-screen text under 8 words per beat, because many watch on mute. Shots must be things she can get at home, in the kitchen, in the car or at the gym.`;
+
+const SHAPE=`{"idea_title":"short title for the set","core_feeling":"the one feeling every post makes her recognise","posts":[{"job":"Followed|Comments|Trusted|Saved|Paid","format":"teach|opinion|mistake|story|how-to","title":"working title","hook_type":"e.g. 19 Reverse Advice","hook":"the first line, said in the first 2 seconds","hook_on_screen":"text on screen at 0s","alt_hooks":["two other opening lines"],"story_moves":["names of moves used"],"film_style":"one of the styles","length_sec":60,"beats":[{"time":"0-3s","label":"Hook","say":"exact words","on_screen":"short text","shot":"framing, where, what she does"}],"fill_ins":["each [[...]] detail she must supply"],"caption":"Instagram caption, a few short paragraphs, retells the story in text, ends with the question or CTA, 3 to 5 hashtags","cta":"the spoken call to action","comment_question":"easy this-or-that or one-word question","why_it_works":"one line on why she'll relate, save, share or follow"}],"shoot_day":{"where":"locations in filming order","wear":"outfit notes and changes","props":["things to have ready"],"broll":["clips to grab once for all posts"],"order":["filming order with post titles"]}}`;
+
+function buildPrompt(p,idea,moment,len,lang,paid){
+  return `You are the content director for a short-form video creator. Turn ONE idea into ${paid?5:4} finished Instagram Reels she only has to film and post.
+
+CREATOR
+Brand: ${p.brand}
+Audience: ${p.audience}
+Voice: ${p.voice}
+Offers: ${p.offers}
+Comment keyword for DMs: ${p.keyword}
+Always remember: ${p.notes}
+Language: ${lang==="mixed"?"English, with home phrases or light Pidgin where it sounds natural for her":"Plain English"}
+
+IDEA: ${idea}
+REAL MOMENT FROM HER LIFE: ${moment||"(none given, so use [[fill-ins]] for any personal detail)"}
+
+${PLAYBOOK}
+
+LENGTH: about ${len} seconds per post. The Trusted story may run to ${Math.max(len,90)} seconds. Write 5 to 9 beats per post with timings that add up.
+POSTS: produce exactly ${paid?5:4} posts in this order of jobs: Followed, Comments, Trusted, Saved${paid?", Paid":""}.
+
+Return ONLY valid JSON, no markdown fences or commentary, in this shape:
+${SHAPE}`;
+}
+function part2Prompt(p,proj,post){
+  return `You are the content director for ${p.brand}. Audience: ${p.audience} Voice: ${p.voice} Offers: ${p.offers}. Keyword: ${p.keyword}. Always remember: ${p.notes}
+
+This post did well, people saved it or asked about it. Write its PART 2: one new post that goes deeper on what people wanted more of. Open by referencing part 1 in the first line so returning viewers know.
+
+PART 1:
+${JSON.stringify(post)}
+
+IDEA OF THE SET: ${proj.idea}
+REAL MOMENT: ${proj.moment||"(none)"}
+
+${PLAYBOOK}
+
+Return ONLY valid JSON: {"post": one post object in this shape ${SHAPE.slice(SHAPE.indexOf('[{')+1,SHAPE.indexOf('}],"shoot_day"')+1)}}`;
+}
+
+const SAMPLE={id:"sample",sample:true,idea:"Why we keep starting over every Monday",moment:"",createdAt:0,status:{},result:{
+ idea_title:"Why we keep starting over",
+ core_feeling:"I'm tired of being the woman who starts again every Monday",
+ posts:[
+ {job:"Followed",format:"opinion",title:"Discipline was never the problem",hook_type:"05 Unpopular Opinion",hook:"This might upset some of you, but I don't care. Discipline was never your problem.",hook_on_screen:"Discipline was never the problem",alt_hooks:["I used to think I needed more discipline. Now I think I needed fewer secrets.","You don't need another plan. You need one person who notices."],story_moves:["Make it mean something","The ridiculous thing everyone does"],film_style:"Talking head",length_sec:55,
+  beats:[
+  {time:"0-3s",label:"Hook",say:"This might upset some of you, but I don't care. Discipline was never your problem.",on_screen:"Discipline was never the problem",shot:"Close-up, phone at eye level, sitting in the car after the gym"},
+  {time:"3-14s",label:"Used to think",say:"I used to think I just needed to want it more. Every January, new plan. New water bottle. This is the year, Lord.",on_screen:"I used to think...",shot:"Same frame, lean back, small laugh on 'Lord'"},
+  {time:"14-28s",label:"Now I think",say:"Now I think the women who stick with it have something I didn't. Somebody who notices when they go quiet.",on_screen:"Now I think...",shot:"Lean in, slower"},
+  {time:"28-42s",label:"The turn",say:"Because when nobody knows you started, nobody knows you stopped. And stopping quietly is so easy.",on_screen:"Nobody knows you stopped",shot:"Hold eye contact, no cuts"},
+  {time:"42-55s",label:"CTA",say:"So before you buy another plan, tell one person. Out loud. Today. Then follow, because all week I'm breaking down why we keep starting over.",on_screen:"Tell one person today",shot:"Point to camera on 'one person'"}],
+  fill_ins:[],caption:"Discipline was never the problem, Sis.\n\nEvery time I started over, I told nobody. So when I stopped, nobody noticed. Not even me.\n\nWho's one person you could tell this week?\n\n#fitwomen #startingover #iamfittobeme",cta:"Tell one person today, then follow for the rest of this week.",comment_question:"Who are you telling? Tag her.",why_it_works:"A clear opinion she can agree or argue with, and it names the secret habit most women never admit."},
+ {job:"Comments",format:"mistake",title:"The 11pm kitchen",hook_type:"12 Mirror",hook:"You wake up, skip breakfast, live on tea until 3pm, then eat everything in sight after the kids are asleep.",hook_on_screen:"Is this your day?",alt_hooks:["Why does the kitchen start calling you at exactly 10pm?","If your diet ends every night at 11, sit down."],story_moves:["The ridiculous thing everyone does","Ridiculously specific details"],film_style:"Yap story to camera",length_sec:60,
+  beats:[
+  {time:"0-4s",label:"Hook",say:"You wake up, skip breakfast, live on tea until 3pm, then eat everything in sight after the kids are asleep.",on_screen:"Is this your day?",shot:"Full body in the kitchen, mug in hand"},
+  {time:"4-18s",label:"The scene",say:"10:40pm. House is quiet. You open the fridge just to look. You are not hungry, you're only checking. Next thing, you're eating cold jollof out of the container with a teaspoon, because a teaspoon means it doesn't count.",on_screen:"A teaspoon means it doesn't count",shot:"Act it out: open fridge, teaspoon, guilty look to camera"},
+  {time:"18-30s",label:"Roast",say:"Ma, by 10pm you've been fasting longer than the people in church. Your body has been asking for food since 7am. By 10pm it stops asking nicely.",on_screen:"It stops asking nicely",shot:"Jump cut to close-up"},
+  {time:"30-48s",label:"The fix",say:"Eat a proper breakfast with protein before 10. Eggs, beans, yoghurt, whatever you like. Lunch before 2. The 11pm kitchen gets very quiet when you've been fed all day.",on_screen:"Protein before 10am",shot:"Medium shot, counting on fingers"},
+  {time:"48-60s",label:"Question",say:"Now tell me the truth in the comments. What time does your kitchen start calling you? 9, 10 or after midnight?",on_screen:"What time does it call you?",shot:"Lean on counter, eyebrows up"}],
+  fill_ins:[],caption:"10:40pm. House is quiet. Fridge is open. Teaspoon in hand. Sound familiar?\n\nYou've been running on tea since morning. Your body isn't weak, it's hungry.\n\nWhat time does your kitchen start calling you? 9, 10 or after midnight?\n\n#fitwomen #nighteating #iamfittobeme #jollof",cta:"Tell me your time in the comments.",comment_question:"9, 10 or after midnight?",why_it_works:"She sees her own night in it, and the question is so easy to answer that she comments without thinking."},
+ {job:"Trusted",format:"story",title:"Who's checking on you?",hook_type:"19 Reverse Advice",hook:"If you want to be in the exact same body next year, keep doing these four things.",hook_on_screen:"4 things keeping you in the same body",alt_hooks:["I didn't lose the weight until a friend asked me one question.","I started over every Monday for years. Here's what finally changed."],story_moves:["Start in the middle","A mystery","Conflict and stakes","Make it mean something"],film_style:"Talking head",length_sec:80,
+  beats:[
+  {time:"0-3s",label:"Hook",say:"If you want to be in the exact same body next year, keep doing these four things.",on_screen:"4 things keeping you in the same body",shot:"Close-up, direct to camera"},
+  {time:"3-18s",label:"One",say:"Number one. Keep starting on Monday. [[your real restart, e.g. the cleanse in your cart and the puff-puff by Wednesday]]. And have you noticed nobody ever starts on a Thursday?",on_screen:"1. Starting on Monday",shot:"Same frame, hold up one finger"},
+  {time:"18-30s",label:"Two",say:"Number two. Starve all day, raid the kitchen at night. [[your own night-eating moment, with the exact time and food]].",on_screen:"2. Starving all day",shot:"Cut to medium shot"},
+  {time:"30-45s",label:"Three",say:"Number three. Wait for life to calm down. Sis, between work, school runs and your mum on WhatsApp, life is not calming down for you.",on_screen:"3. Waiting for a quiet month",shot:"Count on fingers"},
+  {time:"45-58s",label:"Four",say:"Number four. Keep doing it on your own. What changed it for me was one question [[who asked it and where, e.g. a friend in the car after church]] asked me. I'll tell you what she said in a second.",on_screen:"4. Doing it alone",shot:"Lean in, lower voice"},
+  {time:"58-72s",label:"Reveal",say:"She asked me, \"Who's checking on you?\" And I didn't have an answer. I'd made it so easy to quit quietly.",on_screen:"\"Who's checking on you?\"",shot:"Hold the pause, no music"},
+  {time:"72-80s",label:"CTA",say:"Pick one of these four and stop it this week. And if you want someone checking on you, comment FIT.",on_screen:"Pick ONE. Stop it this week.",shot:"Smile, point to camera"}],
+  fill_ins:["[[your real restart]] with the date and what you bought","[[your own night-eating moment]] with the time and food","[[who asked it and where]], the real person and place"],caption:"Four things that kept me in the same body for years. Number four was the one I didn't see.\n\nWhich one are you still doing? Be honest.\n\nComment FIT if you want someone checking on you.\n\n#fitwomen #iamfittobeme #accountability",cta:"Comment FIT.",comment_question:"Which number are you still doing?",why_it_works:"The question at number four isn't answered until the end, so she watches to the last second, and the answer is something she'll feel."},
+ {job:"Saved",format:"how-to",title:"Start again without Monday",hook_type:"17 Small Number",hook:"Three things I wish someone told me before I started over again.",hook_on_screen:"Save this before Monday",alt_hooks:["Before you start over on Monday, save this.","Thirty seconds. Three rules. Screenshot them."],story_moves:["Ridiculously specific details"],film_style:"Text on screen with B-roll",length_sec:35,
+  beats:[
+  {time:"0-3s",label:"Hook",say:"Three things I wish someone told me before I started over again.",on_screen:"Save this before Monday",shot:"B-roll: trainers by the door"},
+  {time:"3-12s",label:"One",say:"Start the day you decide. Thursday works fine.",on_screen:"1. Start the day you decide",shot:"B-roll: phone calendar, today circled"},
+  {time:"12-22s",label:"Two",say:"Eat protein before 10am so 10pm isn't a fight.",on_screen:"2. Protein before 10am",shot:"B-roll: eggs and plantain in the pan"},
+  {time:"22-32s",label:"Three",say:"Tell one person and give her permission to ask how it's going.",on_screen:"3. Tell one person",shot:"B-roll: typing a WhatsApp message"},
+  {time:"32-35s",label:"CTA",say:"Save it. Send it to the friend who starts every Monday.",on_screen:"Send to your Monday friend",shot:"B-roll: you in the mirror, thumbs up"}],
+  fill_ins:[],caption:"Three rules for starting again without waiting for Monday.\n\n1. Start the day you decide.\n2. Protein before 10am.\n3. Tell one person.\n\nSave this, and send it to your Monday friend.\n\n#fitwomen #iamfittobeme #healthyhabits",cta:"Save it and send it to your Monday friend.",comment_question:"Which one is hardest for you?",why_it_works:"Short enough to screenshot and useful tomorrow, so it gets saved and sent to a friend."}],
+ shoot_day:{where:"Car first (post 1), then kitchen (posts 2 and 3), then B-roll around the house",wear:"Gym set for post 1. Change into a bright top for posts 2 and 3. Same outfit for B-roll.",props:["Mug","Cold jollof in a container and a teaspoon","Trainers by the door","Eggs and plantain"],broll:["Trainers by the door","Calendar with today circled","Cooking breakfast","Typing a message","Mirror check"],order:["Discipline was never the problem","The 11pm kitchen","Who's checking on you?","Start again without Monday (B-roll)"]}
+}};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<mark>$1</mark>');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let profile={...DEFAULT_PROFILE};
+let projects=[];
+let current=SAMPLE;
+let tab=0;
+
+/* storage: per-person db when available, this browser otherwise */
+const LS="fss-v1";
+const local={
+  read(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}},
+  write(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+};
+let dbApi=null;
+async function initDb(){
+  try{
+    const db=await claude.use("db");const user=await claude.use("user");
+    if(!db||!user)return null;
+    const id=await user.id();if(!id)return null;
+    return {coll:db.collection("data/users/"+id+"/lists/projects"),prof:db.collection("data/users/"+id).doc("profile")};
+  }catch(e){return null}
+}
+const store={
+  async list(){
+    if(dbApi){const s=await dbApi.coll.orderBy("createdAt","desc").limit(60).get();return s.docs.map(d=>({...d.data()}))}
+    return (local.read().projects||[]).sort((a,b)=>b.createdAt-a.createdAt);
+  },
+  async save(p){
+    if(dbApi){await dbApi.coll.doc(p.id).set(JSON.parse(JSON.stringify(p)));return}
+    const o=local.read();o.projects=(o.projects||[]).filter(x=>x.id!==p.id);o.projects.push(p);local.write(o);
+  },
+  async del(id){
+    if(dbApi){await dbApi.coll.doc(id).delete();return}
+    const o=local.read();o.projects=(o.projects||[]).filter(x=>x.id!==id);local.write(o);
+  },
+  async getProfile(){
+    if(dbApi){const s=await dbApi.prof.get();return s.exists?s.data():null}
+    return local.read().profile||null;
+  },
+  async setProfile(p){
+    if(dbApi){await dbApi.prof.set(p);return}
+    const o=local.read();o.profile=p;local.write(o);
+  }
+};
+
+function renderStarters(){
+  $("#starters").innerHTML=STARTERS.map(s=>`<button type="button">${esc(s)}</button>`).join("");
+  $("#starters").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#idea").value=b.textContent;$("#idea").focus()});
+}
+function fillProfileForm(){
+  $("#pBrand").value=profile.brand||"";$("#pAud").value=profile.audience||"";$("#pVoice").value=profile.voice||"";
+  $("#pOffers").value=profile.offers||"";$("#pKey").value=profile.keyword||"";$("#pNotes").value=profile.notes||"";
+  $("#brandName").textContent=profile.brand||"Your brand";
+}
+function renderLib(){
+  const ul=$("#lib");
+  if(!projects.length){ul.innerHTML='<li><p class="empty">Nothing saved yet. Every set you build lands here.</p></li>';return}
+  ul.innerHTML=projects.map(p=>{
+    const n=(p.result?.posts||[]).length;const posted=Object.values(p.status||{}).filter(v=>v==="Posted").length;
+    const d=new Date(p.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+    return `<li><button type="button" class="open" data-id="${esc(p.id)}" aria-current="${current.id===p.id}">${esc(p.result?.idea_title||p.idea)}<small>${esc(d)} · ${n} posts · ${posted} posted</small></button><button type="button" class="x" data-del="${esc(p.id)}" aria-label="Delete this set">✕</button></li>`;
+  }).join("");
+  ul.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{current=projects.find(p=>p.id===b.dataset.id)||SAMPLE;tab=0;render();renderLib()});
+  ul.querySelectorAll("[data-del]").forEach(b=>{
+    b.onclick=async()=>{
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Sure?";b.style.width="auto";setTimeout(()=>{b.dataset.armed="";b.textContent="✕";b.style.width=""},3000);return}
+      try{await store.del(b.dataset.del);projects=projects.filter(p=>p.id!==b.dataset.del);if(current.id===b.dataset.del)current=projects[0]||SAMPLE;render();renderLib()}catch(e){$("#libNote").textContent="Couldn't delete that one. Try again."}
+    };
+  });
+}
+
+function postText(p){
+  const lines=[p.title.toUpperCase(),`Job: ${p.job} · ${p.format} · ${p.film_style} · about ${p.length_sec}s`,`Hook (${p.hook_type}): ${p.hook}`,`On screen: ${p.hook_on_screen}`,""];
+  (p.beats||[]).forEach(b=>lines.push(`[${b.time}] ${b.label}`,`SAY: ${b.say}`,`ON SCREEN: ${b.on_screen}`,`SHOT: ${b.shot}`,""));
+  if((p.fill_ins||[]).length)lines.push("FILL IN BEFORE FILMING:",...p.fill_ins.map(f=>"- "+f),"");
+  lines.push("CAPTION:",p.caption,"","CTA: "+p.cta);
+  return lines.join("\n").replace(/\[\[|\]\]/g,"");
+}
+
+function render(){
+  const st=$("#stage");const r=current.result||{};const posts=r.posts||[];
+  if(tab>=posts.length)tab=0;
+  const p=posts[tab];
+  const sd=r.shoot_day||{};
+  st.innerHTML=`
+  <section class="idea">
+    <span class="tag">${current.sample?"Sample set, so you can see what a finished one looks like":"Built "+esc(new Date(current.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}</span>
+    <h2>${esc(r.idea_title||current.idea)}</h2>
+    <p>Idea: ${esc(current.idea)}</p>
+    ${r.core_feeling?`<p class="feel">The feeling every post lands on: <b>${esc(r.core_feeling)}</b></p>`:""}
+  </section>
+  <div class="tabs" role="tablist">${posts.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===tab}" data-t="${i}">${esc(x.title)}<small>${i+1}. Gets you ${esc(x.job).toLowerCase()}${current.status?.[i]?" · "+esc(current.status[i]):""}</small></button>`).join("")}</div>
+  ${p?`<article class="card">
+    <div class="head">
+      <div class="meta"><span class="pill job">Gets you ${esc(p.job).toLowerCase()}</span><span class="pill">${esc(p.format)}</span><span class="pill">${esc(p.film_style)}</span><span class="pill">about ${esc(p.length_sec)}s</span><span class="pill">Hook ${esc(p.hook_type)}</span></div>
+      <p class="hook">${hl(p.hook)}</p>
+      <div class="ost">On screen at 0s: <b>${esc(p.hook_on_screen)}</b></div>
+      ${(p.alt_hooks||[]).length?`<ul class="alts">${p.alt_hooks.map(a=>`<li>Or open with: ${esc(a)}</li>`).join("")}</ul>`:""}
+    </div>
+    ${(p.fill_ins||[]).length?`<div class="sec"><h3>Fill these in with your real details before you film</h3><ul class="fills">${p.fill_ins.map(f=>`<li>${hl(f)}</li>`).join("")}</ul></div>`:""}
+    <div class="sec"><h3>Story moves in this one</h3><div class="moves">${(p.story_moves||[]).map(m=>`<span>${esc(m)}</span>`).join("")}</div></div>
+    <div class="sec"><h3>Script and shot list</h3><div class="tbl"><table class="stack"><thead><tr><th>Time</th><th>Say</th><th>On screen</th><th>Shot</th></tr></thead><tbody>
+      ${(p.beats||[]).map(b=>`<tr><td class="t" data-l="Time">${esc(b.time)}<span class="beatlabel">${esc(b.label)}</span></td><td class="say" data-l="Say">${hl(b.say)}</td><td class="os" data-l="On screen">${esc(b.on_screen)}</td><td class="sh" data-l="Shot">${esc(b.shot)}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="sec two">
+      <div><h3>Caption</h3><p class="cap">${esc(p.caption)}</p></div>
+      <div><h3>Call to action</h3><p style="margin:0 0 12px">${esc(p.cta)}</p><h3>Comment question</h3><p style="margin:0 0 12px">${esc(p.comment_question)}</p><h3>Why she'll engage</h3><p style="margin:0">${esc(p.why_it_works)}</p></div>
+    </div>
+    <div class="sec actions">
+      <button type="button" id="copyPost">Copy script</button>
+      <button type="button" id="copyCap">Copy caption</button>
+      ${current.sample?"":`<label for="status" class="note" style="margin:0">Status</label><select id="status"><option>To film</option><option>Filmed</option><option>Posted</option></select><button type="button" id="part2">It did well, make a part 2</button>`}
+      <span class="note" id="actMsg"></span>
+    </div>
+  </article>`:""}
+  <section class="box shoot"><h2>Shoot day</h2>
+    <div class="two">
+      <div><h3>Where</h3><p style="margin:4px 0 12px">${esc(sd.where)}</p><h3>Wear</h3><p style="margin:4px 0 12px">${esc(sd.wear)}</p><h3>Have ready</h3><ul>${(sd.props||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><h3>Film in this order</h3><ol style="margin:6px 0 12px;padding-left:20px">${(sd.order||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol><h3>B-roll to grab once</h3><ul>${(sd.broll||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+  </section>`;
+  st.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=+b.dataset.t;render()});
+  const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);$("#actMsg").textContent="Copied."}catch(e){$("#actMsg").textContent="Copy was blocked here. Select the text and copy it instead."}};
+  if(p){
+    $("#copyPost").onclick=()=>copy(postText(p));
+    $("#copyCap").onclick=()=>copy(p.caption);
+    const s=$("#status");
+    if(s){s.value=current.status?.[tab]||"To film";s.onchange=async()=>{current.status={...(current.status||{}),[tab]:s.value};try{await store.save(current)}catch(e){$("#actMsg").textContent="Couldn't save the status."}renderLib();render()}}
+    const b2=$("#part2");if(b2)b2.onclick=()=>makePart2(p);
+  }
+}
+
+function parseJSON(t){
+  t=String(t||"").replace(/```(?:json)?/g,"");
+  const i=t.indexOf("{"),j=t.lastIndexOf("}");
+  if(i<0||j<i)throw new Error("no JSON");
+  return JSON.parse(t.slice(i,j+1));
+}
+function clean(o){return JSON.parse(JSON.stringify(o).replace(/(\d)–(\d)/g,"$1-$2").replace(/\s*[—–]\s*/g,", "))}
+function errText(e){
+  if(e&&e.code==="not_granted")return "Claude access wasn't allowed, so nothing was built. Click Build again and allow it.";
+  if(e&&e.code==="rate_limited")return "Claude is busy right now. Wait a minute, then try again.";
+  if(e&&e.message==="no JSON")return "The answer came back in the wrong shape. Click Build again.";
+  return "Something went wrong while building. Try again.";
+}
+function busy(on,txt){$("#go").disabled=on;$("#busy").classList.toggle("on",on);if(txt)$("#prog").textContent=txt}
+
+async function getSample(){
+  const s=await claude.use("sample");
+  if(!s){$("#msg").className="msg err";$("#msg").textContent="Building needs this page open in Claude, where it can ask Claude to write.";return null}
+  return s;
+}
+async function build(){
+  const idea=$("#idea").value.trim();
+  $("#msg").className="msg";$("#msg").textContent="";
+  if(!idea){$("#msg").className="msg err";$("#msg").textContent="Type an idea first, even a few words.";$("#idea").focus();return}
+  busy(true,"Getting ready…");
+  try{
+    const s=await getSample();if(!s){busy(false);return}
+    const moment=$("#moment").value.trim();const paid=$("#paid").checked;
+    const prompt=buildPrompt(profile,idea,moment,+$("#len").value,$("#lang").value,paid);
+    busy(true,"Writing your posts…");
+    const res=await s(prompt,{modelTier:"complex",onText:({text})=>{const n=(text.match(/"job"/g)||[]).length;$("#prog").textContent=n?`Writing post ${n} of ${paid?5:4}…`:"Thinking through your idea…"}});
+    const data=clean(parseJSON(res.text));
+    if(!Array.isArray(data.posts)||!data.posts.length)throw new Error("no JSON");
+    const proj={id:newId(),idea,moment,createdAt:Date.now(),status:{},result:data};
+    current=proj;tab=0;projects.unshift(proj);render();renderLib();
+    try{await store.save(proj)}catch(e){$("#msg").textContent="Built, but it couldn't be saved to your library."}
+    $("#idea").value="";$("#moment").value="";
+    document.getElementById("stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  }catch(e){$("#msg").className="msg err";$("#msg").textContent=errText(e)}
+  busy(false);
+}
+async function makePart2(post){
+  const b=$("#part2");b.disabled=true;$("#actMsg").textContent="Writing part 2…";
+  try{
+    const s=await getSample();if(!s)throw new Error("none");
+    const res=await s(part2Prompt(profile,current,post),{modelTier:"complex"});
+    const np=clean(parseJSON(res.text)).post;
+    if(!np||!np.beats)throw new Error("no JSON");
+    np.title=(np.title||post.title)+" (part 2)";
+    current.result.posts.splice(tab+1,0,np);
+    const ns={};Object.entries(current.status||{}).forEach(([k,v])=>{ns[+k>tab?+k+1:k]=v});current.status=ns;
+    tab=tab+1;render();renderLib();
+    try{await store.save(current)}catch(e){}
+  }catch(e){$("#actMsg").textContent=errText(e);b.disabled=false}
+}
+
+$("#go").onclick=build;
+$("#saveProf").onclick=async()=>{
+  profile={brand:$("#pBrand").value.trim()||DEFAULT_PROFILE.brand,audience:$("#pAud").value.trim(),voice:$("#pVoice").value.trim(),offers:$("#pOffers").value.trim(),keyword:$("#pKey").value.trim(),notes:$("#pNotes").value.trim()};
+  $("#brandName").textContent=profile.brand;
+  try{await store.setProfile(profile);$("#profMsg").textContent="Saved. New posts will use this."}catch(e){$("#profMsg").textContent="Couldn't save. Try again."}
+};
+
+renderStarters();fillProfileForm();render();renderLib();
+$("#libNote").textContent="Loading your saved sets…";
+(async()=>{
+  const timer=setTimeout(()=>{$("#libNote").textContent="Your library is taking a while. Sets you build now still show here."},10000);
+  dbApi=await initDb();
+  try{
+    const pr=await store.getProfile();if(pr){profile={...DEFAULT_PROFILE,...pr};fillProfileForm()}
+    projects=await store.list();
+    if(projects.length&&current.sample){current=projects[0];tab=0;render()}
+    renderLib();
+    $("#libNote").textContent=dbApi?"Saved to your account, so it's there on any device.":"Saved in this browser only.";
+  }catch(e){$("#libNote").textContent="Couldn't load your library right now."}
+  clearTimeout(timer);
+})();
+}
+</script>
+</body>
+</html>
